@@ -163,7 +163,7 @@ The ratio in the national model is a unitless diagnostic. The program suppresses
 | [03c_aligned.R](R/03c_aligned.R) | Matched completed interview ages in two surveys a decade apart |
 | [04_export.R](R/04_export.R) | Fit status, components, coefficients and paired intervals |
 | [05_validate.R](R/05_validate.R) | Independent weighted tabulations, Taylor standard errors, direct survival predictions and identity checks |
-| [06_diagnostics.R](R/06_diagnostics.R) | Integration precision, fitted milestone percentages and sensitivity of percentile endpoints to the draw subset |
+| [06_diagnostics.R](R/06_diagnostics.R) | Integration precision, fitted milestone percentages and sensitivity of percentile endpoints to the draw subset and fitting warnings |
 | [07_shape.R](R/07_shape.R) and [08_shape_export.R](R/08_shape_export.R) | Post hoc cohort-specific time curves, matched refits and paired comparison with the original model |
 | [paper/estimates.py](paper/estimates.py) | Unique-key lookups and display precision |
 | [paper/tables.py](paper/tables.py) and [paper/figures.py](paper/figures.py) | Manuscript table CSVs and notes, vector PDFs, local previews and source traces |
@@ -192,6 +192,12 @@ The analysis also writes `km.csv`, `age_support.csv`, `overlap.csv`, `ranks.csv`
 2. Check `fit_counts.csv`, `fit_status.csv`, `joint_completion.csv`, `shape_checks.csv` and `shape_status.csv`. Draw 0 is the point fit. Core intervals use common successful replicates across the seven specifications. Differences between model shapes use the paired intersection.
 3. Examine `descriptive_validation.csv`, `taylor_check.csv`, `explicit_grid_check.csv` and `integration_check.csv`. The grid calculation verifies the computational shortcut, not the scientific assumptions. Review `milestone_fit.csv` and `shape_fit.csv` for absolute discrepancies against observed data. These are in-sample checks.
 4. Save the settings and session information with the private analysis. `bootstrap_settings.csv` includes the random seed and a digest of the complete multiplier matrix. `R_session_final.txt` records the computational environment. Keep the log, checkpoints and outputs in protected storage.
+
+### How to interpret fitting warnings
+
+Fits are retained when the optimisers return success, the required parameters and predictions are finite and the model checks pass. A warning can still signal a sparse combination of predictors. Review the saved messages by specification and replicate, especially in the zone interaction model and the model without 1990. Convergence alone cannot show that the coefficients are well estimated.
+
+The post hoc check in [06_diagnostics.R](R/06_diagnostics.R) repeats the component intervals on a common subset. It removes the entire paired draw if any of the seven core specifications raised a warning. The file `warning_sensitivity.csv` gives original and alternative endpoints, numbers excluded and retained, and the largest absolute endpoint change for each quantity. Each row uses its own units. If fewer than 950 draws remain, the alternative endpoints are left missing. This check assesses numerical sensitivity and does not replace the primary intervals or remove the limitations of extrapolation.
 
 ## Data governance and citation
 

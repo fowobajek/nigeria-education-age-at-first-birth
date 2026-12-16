@@ -54,5 +54,27 @@ interval_stability <- function(){
  stopifnot(nrow(joined)==ncol(v),max(abs(joined$lo.x-joined$lo.y))<1e-8,
            max(abs(joined$hi.x-joined$hi.y))<1e-8)
  writeout(vals,"model_interval_stability")
+ inspect_warnings(rr,ok)
 }
 
+# Post hoc stress test. Keep primary intervals unchanged. Drop a complete draw from
+# the alternative calculation if ANY core fit emitted a warning. Thus comparisons
+# use the same draws across all specifications. Check every exported component.
+inspect_warnings <- function(rr,ok) {
+ status <- fread(file.path(out,"fit_status.csv"))
+ flagged <- status[draw%in%ok & !is.na(warnings) & nzchar(warnings),unique(draw)]
+ use <- !(ok %in% flagged)
+ reference <- fread(file.path(out,"model_components.csv"))
+ test <- function(s,a,t) {
+   values <- vapply(rr,function(r)r[[s]]$est[a,t],numeric(1))
+   full <- verified_percentile(values,c(.025,.975))
+   clean <- if(sum(use)>=.95*B) verified_percentile(values[use],c(.025,.975)) else c(NA_real_,NA_real_)
+   c(full,clean)
+ }
+ q <- t(mapply(test,reference$spec,reference$area,reference$term,USE.NAMES=FALSE))
+ stopifnot(nrow(q)==nrow(reference),max(abs(q[,1]-reference$lo))<1e-10,
+           max(abs(q[,2]-reference$hi))<1e-10)
+ reference[,":="(excluded=length(flagged),retained=sum(use),lo_clean=q[,3],hi_clean=q[,4],
+                 max_endpoint_shift=pmax(abs(q[,1]-q[,3]),abs(q[,2]-q[,4])))]
+ writeout(reference,"warning_sensitivity")
+}
