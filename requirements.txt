@@ -1,0 +1,5 @@
+# Optional figure export. The table exporter uses only the Python standard library.
+reportlab==4.4.10
+pypdfium2==5.13.0
+pypdf==6.21.4
+Pillow==13.0.0
