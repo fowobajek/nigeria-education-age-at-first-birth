@@ -28,7 +28,7 @@ def table1():
     return Table('Selection of women from six Nigeria Demographic and Health Surveys and contributions to the two cohort comparisons',
         ['Survey','Interviewed','Schooling missing','Religion missing','Complete records','1980s at 20+','1990s at 20+','Model sample'],
         [[r[0]]+list(map(n,r[1:])) for r in body],
-        ['All counts are unweighted. Exclusions were sequential. The religion column counts women with known schooling. A zero in a cohort column means no eligible respondents in that round.',
+        ['All counts are unweighted. Exclusions were sequential. The ‘Religion missing’ column counts women with a classified schooling measure who lacked religion data. A zero in a cohort column means no eligible respondents in that round.',
         'The two columns labelled 20+ count women born in 1980–89 and 1990–99 who were at least 20 at interview. The model included women born in 1950–59 or 1990–99 at any eligible interview age. The 1990s samples overlap.'],
         [59,62,55,50,59,48,48,55],starts=(6,),bold=(6,))
 def table2():
@@ -47,14 +47,14 @@ def table3():
        ('early_low','1980s below threshold (%)'),('late_low','1990s below threshold (%)'),('diff_low','Change below threshold'),
        ('early_high','1980s at or above (%)'),('late_high','1990s at or above (%)'),('diff_high','Change at or above'),
        ('diff','Overall change'),('zone_mix','Zone composition'),('within','Change within zones'),
-       ('education_mix','Schooling mix within zones'),('within_cells','Within both groups'),
-       ('other_education_mix','Schooling composition'),('other_zone_mix','Zone mix within schooling'),('other_within_cells','Within both groups')]
+       ('education_mix','Schooling mix within zones'),('within_cells','Within cells, zone first'),
+       ('other_education_mix','Schooling composition'),('other_zone_mix','Zone mix within schooling'),('other_within_cells','Within cells, schooling first')]
     body=[[label]+[ci(comp(key,m),sign=not key.startswith(('early_','late_')),sep=', ') for m in MET[:3]] for key,label in labels]
     return Table('First births by attained schooling and a breakdown of the national change between the 1980s and 1990s birth cohorts',
         ['Quantity','By age 15','By age 18','By age 20'],body,
         ['Values in parentheses are pointwise 95% bootstrap intervals. Levels are percentages. All changes and components are in percentage points, subtracting the 1980s cohort from the 1990s cohort among women interviewed at 20 or older.',
-        'The first two blocks compare women below and at or above the schooling threshold at interview. In the third block, zone composition and change within zones sum to overall change. Schooling mix within zones and change within both groups sum to change within zones.',
-        'The last block reverses the order. The three entries sum to overall change. “Within both groups” refers to changes in rates for the same zone and schooling category. Rounding can affect sums.'],
+        'The first two blocks compare women below and at or above the schooling threshold at interview. In the third block, zone composition and change within zones sum to overall change. Schooling mix within zones and the first within-cell component sum to change within zones.',
+        'The final block groups women by schooling first. Its three components sum to overall change. Both within-cell components describe changes in first-birth percentages for the same zone and schooling category. The weights depend on the order of grouping. Rounding can affect sums.'],
         [129,103,103,103],starts=(3,6,11),bold=(6,))
 def table4():
     menu=[(RANGE,'Pooled, 20+'),('common2013_24','Shared surveys'),('equal_surveys','Equal survey weights'),('only2024','2023–24 alone'),
@@ -99,7 +99,7 @@ def table6():
     return Table('Zonal differences in restricted mean age at first birth through 30, comparing the 1990s with the 1950s birth cohort',
           ['Zone','1950s n','Met cut-off','1990s n','Modelled difference','1950s at 30–34','1990s at 30–34','Observed difference'],body,
           ['Counts are unweighted. “Met cut-off” gives the number in the 1950s model sample meeting the schooling threshold. Differences are in years, with pointwise 95% bootstrap intervals in parentheses.',
-           'The model column uses all eligible interview ages and interactions between zone, cohort and schooling, with standardisation within zone. The last three columns use women aged 30–34 in 1990 and 2023–24. The final column compares survey-weighted means without covariate adjustment, counting women without a birth by 30 at age 30.',
+           'The model column uses all eligible interview ages and interactions between zone, cohort and schooling, with standardisation within zone. The last three columns use women aged 30–34 in 1990 and 2023–24. The final column compares survey-weighted means without covariate adjustment, counting women without a birth by 30 at age 30. The unadjusted calculation also set ages below 10.01 years to 10.01.',
            'The two analyses differ in interview age, birth years represented, survey mix and adjustment. Zone is based on residence at interview. The 1990 assignment approximates later zones using historical states.'],
           [72,36,37,42,91,36,35,89])
 def generate():

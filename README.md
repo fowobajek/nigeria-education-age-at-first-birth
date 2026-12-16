@@ -9,6 +9,8 @@ The study asks whether a lower proportion of first births by age 15 also meant f
 
 These are comparisons of repeated cross-sectional birth histories. Education was recorded at interview and could have changed after a first birth. The results cannot identify the effect of an education intervention. The survey dates in the title refer to fieldwork. The cohort labels refer to birth years.
 
+The [100,000-draw precision check](#reproduce-the-100000-draw-precision-check) can be run separately from the original analysis. The [previous revision](https://github.com/fowobajek/nigeria-education-age-at-first-birth/tree/6b9fc4b92cc48ec8f971551d61a6c78efd3f4167) preserves the primary workflow before this check. The revised table labels make the two grouping orders explicit.
+
 ## Start here
 
 1. Obtain authorised access to the individual (IR) and household (HR) recodes from [The DHS Program](https://dhsprogram.com/data/available-datasets.cfm). Download the SPSS versions for Nigeria. Do not send files, login credentials or excerpts to this repository.
@@ -67,6 +69,51 @@ Sys.setenv(DHS_DIR = "D:/secure/Nigeria/unpacked",
 source("run_all.R")
 ```
 
+### Reproduce the 100,000-draw precision check
+
+This post hoc check measures the sensitivity of interval endpoints to the number of resamples. It uses the same survey records, primary sampling units, weights, strata and estimators as the direct comparisons. The additional draws leave the sample size and point estimates unchanged. The historical models and all plotted intervals retain their original 1,000 draws.
+
+With the recodes and R dependencies described above, the following command runs the direct checks alone. It does not need saved model fits or Python.
+
+```sh
+Rscript --vanilla run_precision.R
+```
+
+The `all` and `final` stages of [run_all.R](run_all.R) run the same check and also verify the estimates and simultaneous limits against `changes.csv` and `between_zones.csv`. The two drivers use the same default output directory. If existing precision files disagree, use a fresh `JBS_OUT` and investigate the difference. A standalone rerun with a new directory can be made without touching any earlier results.
+
+| Series | Seeds | Use |
+|---|---|---|
+| Reference | 20261020 | Reconstruct the original 1,000 draws for the direct estimates. |
+| Exploratory | 20261021 to 20261040 | Pool 20 sets of 1,000 to check the simultaneous limits. |
+| Confirmation | 1000001 to 1000100 | Pool 100 fresh sets of 1,000 and recalculate both simultaneous and direct pointwise limits. |
+
+The confirmation excludes the reference and exploratory draws. For each of the two comparison families, the code first recomputes each standard error across all 100,000 draws, then calculates the critical value from the draw-specific maxima. It never averages the limits from separate sets. The pointwise limits use the pooled percentiles. Historical model uncertainty, recall error, selection of comparisons and limited overlap remain separate issues.
+
+Six aggregate CSV files are written to `precision/` under `JBS_OUT`.
+
+| File | Rows | Interpretation |
+|---|---:|---|
+| `reference_1000.csv` | 88 | All 28 changes and 60 direct differences of changes, with the original simultaneous limits. |
+| `pilot_intervals.csv` | 88 | Reference and 20,000-draw simultaneous limits. |
+| `confirmation_intervals.csv` | 88 | Reference and 100,000-draw simultaneous limits. This file supplies the numerical precision check in the Results. |
+| `pilot_SW_NW_by20.csv` | 20 | Lower and upper limits for the South-West minus North-West contrast by 20 in each exploratory set. |
+| `confirmation_SW_NW_by20.csv` | 100 | The same contrast for each fresh set. |
+| `displayed_pointwise.csv` | 103 | Direct pointwise intervals in Tables 3 and 4, the observed column of Table 6, Figure 3 and the three age or month checks in the text. Repeated entries are retained. Levels are percentages, changes are percentage points and Table 6 uses years. |
+
+For a focused check in R after the run, read the comparison file and display the two regional contrasts discussed in the paper.
+
+```r
+path <- file.path(Sys.getenv("JBS_OUT", "output"), "precision")
+x <- read.csv(file.path(path, "confirmation_intervals.csv"))
+subset(x, family == "pairs" & outcome == "by20" &
+         area %in% c("South East minus North West", "South West minus North West"),
+       select = c(area, estimate, original_lower, original_upper,
+                  diagnostic_lower, diagnostic_upper, changed))
+table(x$family, x$changed)
+```
+
+In the `pairs` rows, the second zone’s cohort change is subtracted from the first zone’s change. The field `changed` indicates a switch in whether the interval contains zero. `sets_excluding_zero` counts the smaller sets whose intervals exclude zero. This count measures sensitivity to the resampling draws and does not give the probability that a real difference exists. Use the reference series to reproduce the displays and the separate confirmation series to assess precision.
+
 ### Optional publication tables and vector graphics
 
 R supplies all estimates. Python reads aggregate CSV files only. The reference graphics used Python 3.12.16 and the versions in [requirements.txt](requirements.txt). Supply locally licensed TrueType text fonts. Font files are not included. The defaults use Arial and Arial Bold in the macOS supplemental fonts folder. A different font with suitable Unicode coverage, such as Liberation Sans, can be supplied as follows. Check the actual filenames on the local machine.
@@ -103,6 +150,8 @@ Alternatively set `PAPER_EXPORT=1` and `PYTHON_BIN` to the path to the Python in
 * **Fonts or export errors.** The R summaries can be inspected without Python. Correct the font paths or install the pinned packages, then rerun the two Python scripts.
 
 ## How the analysis works
+
+The working plan selected the six survey rounds listed above. The 1999 survey was outside this series. The survey dates refer to the full study, while the two cohort comparisons use different subsets of rounds.
 
 ### Samples, time and education
 
@@ -155,6 +204,8 @@ The ratio in the national model is a unitless diagnostic. The program suppresses
 | Code | Purpose |
 |---|---|
 | [run_all.R](run_all.R) | Load the inputs, generate the resampling matrix, select stages and manage checkpoints |
+| [run_precision.R](run_precision.R) | Run just the precision checks from the authorised recodes |
+| [09_precision.R](R/09_precision.R) | Generate and check the reference, pilot and confirmation limits for the direct comparisons |
 | [00_intervals.R](R/00_intervals.R) | Check percentile calculations with independently interpolated order statistics |
 | [01_data.R](R/01_data.R) | Verify recodes, harmonise records, build the complete frame and generate rescaled PSU weights |
 | [02_models.R](R/02_models.R) | Fit the seven core specifications and calculate both orders of the model-based contrasts |
@@ -181,8 +232,11 @@ Paths below are relative to `JBS_OUT`. Each aggregate file has a header row. `es
 | Table 5 | `model_components.csv`, `shape_components.csv`, `shape_minus_original.csv` |
 | Table 6 | `zone_support.csv`, `model_components.csv`, `observed.csv`, `changes.csv` |
 | Figure 1 | `changes.csv`, earlier decade 1980, sample `reached20`, simultaneous intervals |
-| Figure 2 | `between_zones.csv`, earlier decade 1980, outcome `by20`, simultaneous intervals |
+| Precision check | `precision/confirmation_intervals.csv`, all 88 simultaneous intervals and both age-20 contrasts in the text |
+| Figure 2 | `between_zones.csv`, earlier decade 1980, outcome `by20`, original 1,000-draw simultaneous intervals |
 | Figure 3 | `schooling.csv` and `cell_rates.csv`, sample `reached20`, pointwise intervals |
+
+For Table 1, missing religion is counted after the schooling exclusions. In Table 3, the two within-cell terms use different orders of grouping. For Table 6 the directly observed restricted mean also uses the 10.01-year minimum. In the joint model, an unrecorded union age does not establish that a respondent had no early union, especially if she had yet to reach 18. The `no_union_age` field of `cohort_profile.csv` counts all absent ages, including inapplicable cases.
 
 The analysis also writes `km.csv`, `age_support.csv`, `overlap.csv`, `ranks.csv`, `cohort_profile.csv`, `coefficients.csv` and `model_differences.csv`. The file `sap3_primary_estimand.csv` preserves the original working-plan focus on restricted means and absolute components. The optional displays are in `tables/` and `figures/`. Source traces in `provenance/` record the input rows used to construct the displays.
 

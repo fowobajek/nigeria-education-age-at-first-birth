@@ -37,3 +37,11 @@ The common-shape model substantially underpredicted early births for the 1950s c
 ## Warnings in the completed refits
 
 Some otherwise successful refits raised warnings about potentially unbounded coefficients. Retain the successful fits for the original intervals. As a post hoc numerical check, repeat all core component intervals on the common set of complete draws without any warnings across the seven specifications. Compare endpoint changes in the original units. Evaluate whether the interval includes zero before and after the exclusion. The check concerns the fitted models only. It cannot resolve sparse support for the historical comparison.
+
+## Post hoc assessment of precision in the direct estimates
+
+The age-20 contrast between the South-West and North-West had a simultaneous lower limit close to zero in the first 1,000 draws. This prompted a 20,000-draw exploratory run and a separate 100,000-draw check. Neither set reuses the initial replicates. The second check excludes the pilot. Each run uses both complete families of comparisons, with 28 area changes and 60 zone-pair differences, so the original multiplicity adjustment is retained. The individual 1,000-draw sets describe numerical variability. The pooled result uses a fresh standard error for each contrast and a fresh critical value for each family.
+
+The 100,000-draw check also recalculates the pointwise intervals for 103 reported entries in the direct comparisons, including repeated entries. It excludes historical model refits. All numerical displays retain their original analysis. The article reports the precision check separately in the text. The new code and seed schedules are documented in the [README](README.md) and implemented in [09_precision.R](R/09_precision.R).
+
+Table 1 now describes the order of exclusions, Table 3 labels the two within-cell calculations by grouping order, and Table 6 clarifies the lower age bound in the directly observed restricted means. The label changes leave the numerical cells unchanged.

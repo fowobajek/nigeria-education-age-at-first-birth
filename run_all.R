@@ -85,6 +85,9 @@ if(mode %in% c("all","final")){
  source("R/08_shape_export.R")
  export_shapes()
  say("All model summaries complete")
+ source("R/09_precision.R")
+ say("Starting the post hoc precision check of direct comparisons")
+ run_precision(list(x=women,frame=frame),out,check_main=TRUE)
 }
 say("Finished stage",mode)
 if (mode %in% c("all","final") && Sys.getenv("PAPER_EXPORT","0")=="1") {
